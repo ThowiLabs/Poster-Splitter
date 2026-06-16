@@ -1,0 +1,20 @@
+# Binarios y builds
+dist/
+poster-splitter
+poster-splitter.exe
+*.test
+*.out
+coverage.txt
+
+# Temporales
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,15 @@
+services:
+  poster-splitter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: poster-splitter
+    ports:
+      - "8383:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/app/poster-splitter", "-addr", ":8080", "-healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

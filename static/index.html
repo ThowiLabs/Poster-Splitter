@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poster Splitter</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Herramienta local de impresión</p>
+      <h1>Poster Splitter</h1>
+      <p class="hero-text">Divide una imagen en hojas exactas, con solapamiento real para pegar sin que el póster se achique.</p>
+    </div>
+    <div class="hero-badge">
+      <strong>Modelo preciso</strong>
+      <span>páginas × hoja - solapes</span>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="panel controls" aria-label="Configuración">
+      <div class="card upload-card">
+        <div class="card-title">
+          <span class="step">1</span>
+          <div>
+            <h2>Subir imagen</h2>
+            <p>JPG o PNG, máximo 25 MB.</p>
+          </div>
+        </div>
+
+        <label id="dropZone" class="drop-zone" tabindex="0">
+          <input id="fileInput" type="file" accept="image/png,image/jpeg" hidden>
+          <span class="drop-icon">＋</span>
+          <strong>Arrastra una imagen o toca para elegir</strong>
+          <small>Se guarda temporalmente en memoria del servidor.</small>
+        </label>
+
+        <div id="uploadProgress" class="progress hidden">
+          <div class="progress-bar"><span id="progressFill"></span></div>
+          <small id="progressText">Subiendo…</small>
+        </div>
+
+        <div id="fileInfo" class="file-info hidden">
+          <img id="thumb" alt="Miniatura de la imagen subida">
+          <div>
+            <strong id="fileName">Imagen cargada</strong>
+            <p id="fileMeta">—</p>
+          </div>
+          <button id="changeImage" class="ghost" type="button">Cambiar</button>
+        </div>
+      </div>
+
+      <form id="configForm" class="card config-card">
+        <div class="card-title">
+          <span class="step">2</span>
+          <div>
+            <h2>Medidas</h2>
+            <p>Configura las hojas y el pegado.</p>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <label> Papel
+            <select name="paper" id="paper">
+              <option value="a4">A4 (210 × 297 mm)</option>
+              <option value="letter">Carta (215.9 × 279.4 mm)</option>
+              <option value="legal">Oficio (215.9 × 355.6 mm)</option>
+              <option value="tabloid">Tabloide (279.4 × 431.8 mm)</option>
+              <option value="a3">A3 (297 × 420 mm)</option>
+            </select>
+          </label>
+          <label> Orientación
+            <select name="orientation" id="orientation">
+              <option value="portrait">Vertical</option>
+              <option value="landscape">Horizontal</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid two compact">
+          <label> Columnas
+            <input name="columns" id="columns" type="number" min="1" max="10" value="2">
+          </label>
+          <label> Filas
+            <input name="rows" id="rows" type="number" min="1" max="10" value="2">
+          </label>
+        </div>
+
+        <label class="range-label"> Solapamiento para pegar: <strong><span id="overlapValue">15</span> mm</strong>
+          <input name="overlapMm" id="overlapMm" type="range" min="0" max="50" step="1" value="15">
+        </label>
+
+        <div class="grid two compact">
+          <label> DPI del PDF
+            <select name="dpi" id="dpi">
+              <option value="120">120 - liviano</option>
+              <option value="180" selected>180 - recomendado</option>
+              <option value="240">240 - alta calidad</option>
+              <option value="300">300 - pesado</option>
+            </select>
+          </label>
+          <label> Calidad JPEG
+            <input name="quality" id="quality" type="number" min="65" max="95" value="90">
+          </label>
+        </div>
+
+        <label class="check-row">
+          <input name="guides" id="guides" type="checkbox" checked>
+          <span>Agregar guías de corte, numeración y regla de calibración</span>
+        </label>
+      </form>
+
+      <div class="card summary-card">
+        <div class="card-title">
+          <span class="step">3</span>
+          <div>
+            <h2>Generar PDF</h2>
+            <p>Imprime al 100%, sin ajustar a página.</p>
+          </div>
+        </div>
+
+        <dl class="summary">
+          <div><dt>Hojas</dt><dd id="sumPages">—</dd></div>
+          <div><dt>Tamaño final</dt><dd id="sumSize">—</dd></div>
+          <div><dt>Hoja real</dt><dd id="sumPaper">—</dd></div>
+          <div><dt>Resolución por hoja</dt><dd id="sumPixels">—</dd></div>
+        </dl>
+
+        <button id="generateBtn" class="primary" type="button" disabled>Generar y descargar PDF</button>
+        <p id="status" class="status">Sube una imagen para comenzar.</p>
+      </div>
+    </section>
+
+    <section class="panel preview-panel" aria-label="Vista previa">
+      <div class="preview-toolbar">
+        <div>
+          <h2>Vista previa</h2>
+          <p>La cuadrícula representa el póster ya ensamblado.</p>
+        </div>
+        <div class="zoom-tools">
+          <button id="zoomOut" class="ghost" type="button">−</button>
+          <span id="zoomLabel">100%</span>
+          <button id="zoomIn" class="ghost" type="button">+</button>
+          <button id="zoomReset" class="ghost" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div id="canvasWrap" class="canvas-wrap">
+        <div id="placeholder" class="placeholder">
+          <strong>Sin imagen</strong>
+          <span>Cuando subas una imagen aparecerá el preview exacto.</span>
+        </div>
+        <canvas id="preview" class="hidden"></canvas>
+      </div>
+
+      <div class="legend">
+        <span><i class="line cut"></i> Línea de corte</span>
+        <span><i class="line overlap"></i> Zona solapada</span>
+        <span><i class="line page"></i> Borde de hoja</span>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
